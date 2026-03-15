@@ -126,7 +126,7 @@ export function KanbanColumn({
 
   return (
     <div
-      className="flex flex-col flex-shrink-0 w-[284px] rounded-2xl mr-3.5 overflow-hidden"
+      className="flex flex-col flex-shrink-0 w-[85vw] md:w-[284px] snap-start md:snap-align-none rounded-2xl mr-3 md:mr-3.5 overflow-hidden"
       style={{
         background: 'rgba(255,255,255,0.018)',
         backdropFilter: 'blur(12px)',

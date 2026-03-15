@@ -17,6 +17,7 @@ import { MagicInput } from './magic-input';
 import { PresenceBar } from './presence-bar';
 
 import { updateTaskOrder, batchUpdateTaskOrder } from '@/actions/task-actions';
+import { cn } from '@/lib/utils';
 import { pusherClient } from '@/lib/pusher';
 import { useBoardStore, type BoardTask } from '@/store/board-store';
 
@@ -304,7 +305,13 @@ export function KanbanBoard({
       </div>
 
       <DragDropContext onDragStart={onDragStart} onDragEnd={onDragEnd}>
-        <div className="flex w-full h-full overflow-x-auto overflow-y-hidden pb-4 pt-4 px-6 scrollbar-thin">
+        <div
+          className={cn(
+            'flex w-full h-full overflow-x-auto overflow-y-hidden pb-4 pt-4 px-3 md:px-6 scrollbar-thin',
+            /* Snap scroll on mobile, disabled during drag */
+            !isDragging && 'snap-x snap-mandatory md:snap-none',
+          )}
+        >
           <AnimatePresence mode="popLayout">
             <div className="flex h-full">
               {initialColumns.map((col) => {

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { updateTaskDetails, addComment } from '@/actions/task-actions';
 import { summarizeComments, suggestPriority } from '@/actions/ai-actions';
 import { useBoardStore } from '@/store/board-store';
+import { useIsMobile } from '@/lib/use-is-mobile';
 import { cn } from '@/lib/utils';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -248,6 +249,7 @@ export function TaskSheet({
     })),
   ].sort((a, b) => b.date.getTime() - a.date.getTime());
 
+  const isMobile = useIsMobile();
   const currentUser = users.find((u) => u.id === assigneeId);
   const priorityStyle = PRIORITY_STYLES[priority] ?? PRIORITY_STYLES.MEDIUM;
 
@@ -256,11 +258,21 @@ export function TaskSheet({
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent
-        side="right"
-        className="bg-[#111113] border-zinc-800 text-zinc-100 w-[500px] sm:max-w-none flex flex-col p-0 gap-0 shadow-2xl"
+        side={isMobile ? 'bottom' : 'right'}
+        className={cn(
+          'bg-[#111113] border-zinc-800 text-zinc-100 flex flex-col p-0 gap-0 shadow-2xl',
+          isMobile ? 'h-[95dvh] w-full rounded-t-2xl' : 'w-[500px] sm:max-w-none',
+        )}
       >
+        {/* Mobile drag handle */}
+        {isMobile && (
+          <div className="flex justify-center pt-3 pb-1 flex-shrink-0">
+            <div className="w-10 h-1 rounded-full bg-zinc-700" />
+          </div>
+        )}
+
         {/* Header */}
-        <SheetHeader className="px-5 pt-5 pb-4 border-b border-zinc-800/70 flex-shrink-0 space-y-0">
+        <SheetHeader className="px-5 pt-4 pb-4 border-b border-zinc-800/70 flex-shrink-0 space-y-0">
           <SheetTitle className="text-zinc-100 text-lg font-semibold leading-snug tracking-tight">
             {task.title}
           </SheetTitle>

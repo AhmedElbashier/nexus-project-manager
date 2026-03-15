@@ -116,7 +116,7 @@ export default async function KanbanPage({ searchParams }: PageProps) {
 
         {/* ── Header ── */}
         <header
-          className="px-6 py-3 flex items-center justify-between sticky top-0 z-20"
+          className="px-4 md:px-6 py-3 flex items-center justify-between sticky top-0 z-20"
           style={{
             background: 'rgba(14,14,18,0.75)',
             backdropFilter: 'blur(16px)',
@@ -125,7 +125,7 @@ export default async function KanbanPage({ searchParams }: PageProps) {
           }}
         >
           {/* Left — Logo + breadcrumb tags */}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 md:gap-3 min-w-0">
             {/* Nexus logo mark */}
             <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
               style={{
@@ -137,10 +137,11 @@ export default async function KanbanPage({ searchParams }: PageProps) {
               <span className="text-indigo-400 font-bold text-[13px]">N</span>
             </div>
 
-            {/* Breadcrumbs as tags */}
-            <nav className="flex items-center gap-1.5 text-[12px] min-w-0">
+            {/* Breadcrumbs as tags — full on desktop, board-only on mobile */}
+            <nav className="flex items-center gap-1 md:gap-1.5 text-[12px] min-w-0">
+              {/* Hide workspace + project on mobile */}
               <span
-                className="px-2 py-0.5 rounded-md font-medium text-zinc-500 transition-colors cursor-default hover:text-zinc-300"
+                className="hidden md:inline-flex px-2 py-0.5 rounded-md font-medium text-zinc-500 transition-colors cursor-default hover:text-zinc-300"
                 style={{
                   background: 'rgba(255,255,255,0.04)',
                   border: '1px solid rgba(255,255,255,0.07)',
@@ -149,10 +150,10 @@ export default async function KanbanPage({ searchParams }: PageProps) {
                 {workspaceName}
               </span>
 
-              <ChevronRight className="w-3 h-3 text-zinc-700 flex-shrink-0" />
+              <ChevronRight className="hidden md:block w-3 h-3 text-zinc-700 flex-shrink-0" />
 
               <span
-                className="px-2 py-0.5 rounded-md font-medium text-zinc-400 transition-colors cursor-default hover:text-zinc-200"
+                className="hidden md:inline-flex px-2 py-0.5 rounded-md font-medium text-zinc-400 transition-colors cursor-default hover:text-zinc-200"
                 style={{
                   background: 'rgba(255,255,255,0.04)',
                   border: '1px solid rgba(255,255,255,0.07)',
@@ -161,11 +162,11 @@ export default async function KanbanPage({ searchParams }: PageProps) {
                 {projectName}
               </span>
 
-              <ChevronRight className="w-3 h-3 text-zinc-700 flex-shrink-0" />
+              <ChevronRight className="hidden md:block w-3 h-3 text-zinc-700 flex-shrink-0" />
 
-              {/* Active board — indigo tint */}
+              {/* Active board — always visible */}
               <span
-                className="px-2 py-0.5 rounded-md font-semibold text-indigo-300 truncate max-w-[180px]"
+                className="px-2 py-0.5 rounded-md font-semibold text-indigo-300 truncate max-w-[140px] md:max-w-[180px]"
                 style={{
                   background: 'rgba(99,102,241,0.1)',
                   border: '1px solid rgba(99,102,241,0.2)',
