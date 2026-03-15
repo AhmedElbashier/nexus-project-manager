@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* ─── Noise texture overlay ──────────────────────────────────────────────── */
+.noise-bg {
+  position: relative;
+}
+.noise-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+/* ─── Animated mesh gradient (corner glows) ─────────────────────────────── */
+@keyframes mesh-drift {
+  0%   { opacity: 0.55; transform: translate(0, 0) scale(1); }
+  33%  { opacity: 0.70; transform: translate(2%, 1%) scale(1.04); }
+  66%  { opacity: 0.60; transform: translate(-1%, 2%) scale(0.97); }
+  100% { opacity: 0.55; transform: translate(0, 0) scale(1); }
+}
+
+.mesh-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.mesh-glow::before,
+.mesh-glow::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  animation: mesh-drift 12s ease-in-out infinite alternate;
+}
+.mesh-glow::before {
+  width: 600px;
+  height: 600px;
+  top: -200px;
+  left: -150px;
+  background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+  animation-duration: 14s;
+}
+.mesh-glow::after {
+  width: 500px;
+  height: 500px;
+  bottom: -180px;
+  right: -120px;
+  background: radial-gradient(circle, rgba(79,70,229,0.10) 0%, transparent 70%);
+  animation-duration: 18s;
+  animation-direction: alternate-reverse;
+}
+
+/* ─── Shimmer animation (Magic Input button) ─────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+.shimmer-btn {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(165,148,255,0.08) 40%,
+    rgba(165,148,255,0.14) 50%,
+    rgba(165,148,255,0.08) 60%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 4s linear infinite;
+}
+
+/* ─── Priority HIGH pulse (left border glow) ─────────────────────────────── */
+@keyframes priority-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+  50%       { box-shadow: 0 0 8px 1px rgba(239,68,68,0.35); }
+}
+.priority-high-glow {
+  animation: priority-pulse 2.4s ease-in-out infinite;
+}
+
+/* ─── Scrollbar utilities ─────────────────────────────────────────────────── */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(63,63,70,0.6) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar { width: 3px; height: 3px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(63,63,70,0.7); border-radius: 99px; }
+.scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(82,82,91,0.9); }
