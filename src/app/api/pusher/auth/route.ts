@@ -14,6 +14,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { pusherServer } from '@/lib/pusher';
 import { db } from '@/lib/db';
+import { validatePusherAuthParams } from '@/lib/pusher-auth';
 
 /** Deterministic color per user for presence avatars. */
 function hashColor(id: string): string {
@@ -44,8 +45,11 @@ export async function POST(req: NextRequest) {
     const socketId = params.get('socket_id');
     const channelName = params.get('channel_name');
 
-    if (!socketId || !channelName) {
-      return NextResponse.json({ error: 'Missing socket_id or channel_name' }, { status: 400 });
+    // Reject missing/malformed params (400) and channels other than
+    // presence-board-<uuid> (403) before the demo-user DB lookup or signing.
+    const parsed = validatePusherAuthParams(socketId, channelName);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.error }, { status: parsed.status });
     }
 
     const user = await getDemoUser();
@@ -58,7 +62,11 @@ export async function POST(req: NextRequest) {
       },
     };
 
-    const authResponse = pusherServer.authorizeChannel(socketId, channelName, userData);
+    const authResponse = pusherServer.authorizeChannel(
+      parsed.socketId,
+      parsed.channelName,
+      userData,
+    );
 
     return NextResponse.json(authResponse);
   } catch (err) {

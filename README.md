@@ -17,6 +17,7 @@ into a structured task.
 - **AI** (Gemini): parse natural-language tasks, summarise comment threads, suggest priority.
 - **Filtering** via URL search params + `useTransition`.
 - **E2E tests**: 13 Playwright tests covering the board, task sheet, comments, priority changes, filters and the AI modal.
+- **Pusher auth**: `/api/pusher/auth` only signs `presence-board-{boardId}` channels; missing or malformed `socket_id` / `channel_name` return 400.
 
 ## Architecture
 
@@ -37,6 +38,7 @@ cp .env.example .env          # DATABASE_URL, Pusher keys, GEMINI_API_KEY
 npm run db:migrate
 npm run db:seed
 npm run dev
+npm test                      # Pusher auth validation unit tests
 npm run test:e2e              # Playwright
 ```
 
