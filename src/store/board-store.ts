@@ -6,6 +6,10 @@
  */
 
 import { create } from 'zustand';
+import {
+  applyTaskOrderUpdates,
+  type TaskOrderUpdate,
+} from '@/lib/reorder-tasks';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -54,6 +58,7 @@ interface BoardStore {
   setTasks: (tasks: BoardTask[]) => void;
 
   moveTask: (taskId: string, newColumnId: string, newOrder: number) => void;
+  applyTaskOrders: (updates: TaskOrderUpdate[]) => void;
   updateTaskFields: (taskId: string, data: Partial<BoardTask>) => void;
   appendActivity: (taskId: string, activity: ActivityItem) => void;
   prependComment: (taskId: string, comment: CommentItem) => void;
@@ -79,11 +84,19 @@ export const useBoardStore = create<BoardStore>((set) => ({
 
   setTasks: (tasks) => set({ tasks }),
 
+  // Assign the saved column/order. Drag operations splice via reorderTasks
+  // and write the resulting list with setTasks; this path is for Pusher
+  // `move` events that already carry the persisted values.
   moveTask: (taskId, newColumnId, newOrder) =>
     set((state) => ({
       tasks: state.tasks.map((t) =>
         t.id === taskId ? { ...t, columnId: newColumnId, order: newOrder } : t,
       ),
+    })),
+
+  applyTaskOrders: (updates) =>
+    set((state) => ({
+      tasks: applyTaskOrderUpdates(state.tasks, updates),
     })),
 
   updateTaskFields: (taskId, data) =>

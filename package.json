@@ -14,7 +14,7 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:push": "prisma db push",
-    "test": "node --import tsx --test src/lib/pusher-auth.test.ts",
+    "test": "node --import tsx --test src/lib/pusher-auth.test.ts src/lib/reorder-tasks.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },
