@@ -60,13 +60,38 @@ export function reorderTasks<T extends ReorderableTask>(
   });
 }
 
+/** Absolute column/order assignment from a persisted batch-reorder event. */
+export type TaskOrderUpdate = {
+  id: string;
+  order: number;
+  columnId: string;
+};
+
+/**
+ * Apply saved order/column assignments onto the current list without treating
+ * `order` as a destination index. Used by Pusher `batch-reorder` so clients
+ * land on the same layout the server stored.
+ */
+export function applyTaskOrderUpdates<T extends ReorderableTask>(
+  tasks: T[],
+  updates: TaskOrderUpdate[],
+): T[] {
+  const byId = new Map(updates.map((u) => [u.id, u]));
+  return tasks.map((t) => {
+    const update = byId.get(t.id);
+    if (!update) return t;
+    if (t.columnId === update.columnId && t.order === update.order) return t;
+    return { ...t, columnId: update.columnId, order: update.order };
+  });
+}
+
 /**
  * Diff before/after reorder into the payload shape used by batchUpdateTaskOrder.
  */
 export function orderUpdatesFromReorder<T extends ReorderableTask>(
   before: T[],
   after: T[],
-): { id: string; order: number; columnId: string }[] {
+): TaskOrderUpdate[] {
   const beforeById = new Map(before.map((t) => [t.id, t]));
   const updates: { id: string; order: number; columnId: string }[] = [];
 

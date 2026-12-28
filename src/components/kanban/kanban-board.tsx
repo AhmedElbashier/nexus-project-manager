@@ -62,6 +62,7 @@ export function KanbanBoard({
     tasks,
     setTasks,
     moveTask,
+    applyTaskOrders,
     updateTaskFields,
     appendActivity,
     prependComment,
@@ -162,7 +163,7 @@ export function KanbanBoard({
         const { updates } = payload as {
           updates: { id: string; order: number; columnId: string }[];
         };
-        updates.forEach(({ id, order, columnId }) => moveTask(id, columnId, order));
+        applyTaskOrders(updates);
       } else if (type === 'column-cleared') {
         const { columnId } = payload as { columnId: string };
         setTasks(tasks.filter((t) => t.columnId !== columnId));
@@ -253,15 +254,18 @@ export function KanbanBoard({
       setTasks(nextTasks);
     });
 
-    // 2. Persist: same-column needs a full batch; cross-column keeps the
-    //    single-task action (activity + Pusher "move" event).
-    if (source.droppableId === newColumnId) {
-      const updates = orderUpdatesFromReorder(optimisticTasks, nextTasks);
-      if (updates.length > 0) {
-        await batchUpdateTaskOrder(updates, boardId);
-      }
-    } else {
+    // 2. Persist every task whose order or column changed so siblings stay
+    //    dense. Cross-column still records the move activity first.
+    const updates = orderUpdatesFromReorder(optimisticTasks, nextTasks);
+    if (source.droppableId !== newColumnId) {
       await updateTaskOrder(draggableId, newColumnId, moved.order, boardId);
+    }
+    const siblingUpdates =
+      source.droppableId === newColumnId
+        ? updates
+        : updates.filter((u) => u.id !== draggableId);
+    if (siblingUpdates.length > 0) {
+      await batchUpdateTaskOrder(siblingUpdates, boardId);
     }
   };
 

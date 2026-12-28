@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { orderUpdatesFromReorder, reorderTasks } from './reorder-tasks';
+import {
+  applyTaskOrderUpdates,
+  orderUpdatesFromReorder,
+  reorderTasks,
+} from './reorder-tasks';
 
 type Task = { id: string; columnId: string; order: number; title: string };
 
@@ -149,7 +153,9 @@ describe('legacy same-column algorithm (regression)', () => {
     newOrder: number,
   ): Task[] {
     const next = state.map((t) =>
-      t.id === taskId ? { ...t, columnId: newColumnId, order: newOrder } : t,
+      t.id === taskId
+        ? { ...t, columnId: newColumnId, order: newOrder }
+        : { ...t },
     );
     const inCol = next
       .filter((t) => t.columnId === newColumnId)
@@ -170,5 +176,33 @@ describe('legacy same-column algorithm (regression)', () => {
 
     const fixed = reorderTasks(tasks, 'A', 'todo', 2);
     assert.deepEqual(ordersIn(fixed, 'todo'), ['B', 'C', 'A']);
+    assert.deepEqual(ordersIn(tasks, 'todo'), ['A', 'B', 'C']);
+  });
+});
+
+describe('applyTaskOrderUpdates', () => {
+  it('lands on the saved layout when a batch payload is applied at once', () => {
+    // After C then D are moved to index 0, the server stores D, C, A, B.
+    const before = col('todo', ['A', 'B', 'C', 'D']);
+    const afterC = reorderTasks(before, 'C', 'todo', 0);
+    const afterD = reorderTasks(afterC, 'D', 'todo', 0);
+    const updates = orderUpdatesFromReorder(before, afterD);
+
+    const applied = applyTaskOrderUpdates(before, updates);
+    assert.deepEqual(ordersIn(applied, 'todo'), ['D', 'C', 'A', 'B']);
+    assertDenseOrders(applied, 'todo');
+  });
+
+  it('does not treat batch orders as successive splice indexes', () => {
+    const before = col('todo', ['A', 'B', 'C', 'D']);
+    const afterC = reorderTasks(before, 'C', 'todo', 0);
+    const afterD = reorderTasks(afterC, 'D', 'todo', 0);
+    const updates = orderUpdatesFromReorder(before, afterD);
+
+    let replayed = before;
+    for (const update of updates) {
+      replayed = reorderTasks(replayed, update.id, update.columnId, update.order);
+    }
+    assert.notDeepEqual(ordersIn(replayed, 'todo'), ['D', 'C', 'A', 'B']);
   });
 });
