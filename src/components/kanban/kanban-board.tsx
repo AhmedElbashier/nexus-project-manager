@@ -19,6 +19,10 @@ import { PresenceBar } from './presence-bar';
 import { updateTaskOrder, batchUpdateTaskOrder } from '@/actions/task-actions';
 import { cn } from '@/lib/utils';
 import { pusherClient } from '@/lib/pusher';
+import {
+  orderUpdatesFromReorder,
+  reorderTasks,
+} from '@/lib/reorder-tasks';
 import { useBoardStore, type BoardTask } from '@/store/board-store';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -82,22 +86,13 @@ export function KanbanBoard({
     (
       state: BoardTask[],
       action: { taskId: string; newColumnId: string; newOrder: number },
-    ) => {
-      const next = state.map((t) =>
-        t.id === action.taskId
-          ? { ...t, columnId: action.newColumnId, order: action.newOrder }
-          : t,
-      );
-      // Re-normalise positions within the destination column
-      const inCol = next
-        .filter((t) => t.columnId === action.newColumnId)
-        .sort((a, b) => a.order - b.order);
-      inCol.forEach((t, i) => {
-        const found = next.find((x) => x.id === t.id);
-        if (found) found.order = i;
-      });
-      return next;
-    },
+    ) =>
+      reorderTasks(
+        state,
+        action.taskId,
+        action.newColumnId,
+        action.newOrder,
+      ),
   );
 
   // ── Pusher subscriptions ───────────────────────────────────────────────────
@@ -240,27 +235,33 @@ export function KanbanBoard({
     const newColumnId = destination.droppableId;
     const newOrder = destination.index;
 
+    // Compute the post-drop layout up front. Same-column drops previously
+    // batched from the pre-drag `optimisticTasks` list, which wrote the old
+    // order back to the server.
+    const nextTasks = reorderTasks(
+      optimisticTasks,
+      draggableId,
+      newColumnId,
+      newOrder,
+    );
+    const moved = nextTasks.find((t) => t.id === draggableId);
+    if (!moved) return;
+
     // 1. Optimistic update (instant)
     startTransition(() => {
       setOptimisticTasks({ taskId: draggableId, newColumnId, newOrder });
-      moveTask(draggableId, newColumnId, newOrder);
+      setTasks(nextTasks);
     });
 
-    // 2. If dropping in the same column, use batch update for position correction
+    // 2. Persist: same-column needs a full batch; cross-column keeps the
+    //    single-task action (activity + Pusher "move" event).
     if (source.droppableId === newColumnId) {
-      const colTasks = optimisticTasks
-        .filter((t) => t.columnId === newColumnId)
-        .sort((a, b) => a.order - b.order);
-
-      const updates = colTasks.map((t, i) => ({
-        id: t.id,
-        order: i,
-        columnId: newColumnId,
-      }));
-
-      await batchUpdateTaskOrder(updates, boardId);
+      const updates = orderUpdatesFromReorder(optimisticTasks, nextTasks);
+      if (updates.length > 0) {
+        await batchUpdateTaskOrder(updates, boardId);
+      }
     } else {
-      await updateTaskOrder(draggableId, newColumnId, newOrder, boardId);
+      await updateTaskOrder(draggableId, newColumnId, moved.order, boardId);
     }
   };
 

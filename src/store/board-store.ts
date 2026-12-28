@@ -6,6 +6,7 @@
  */
 
 import { create } from 'zustand';
+import { reorderTasks } from '@/lib/reorder-tasks';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -81,9 +82,7 @@ export const useBoardStore = create<BoardStore>((set) => ({
 
   moveTask: (taskId, newColumnId, newOrder) =>
     set((state) => ({
-      tasks: state.tasks.map((t) =>
-        t.id === taskId ? { ...t, columnId: newColumnId, order: newOrder } : t,
-      ),
+      tasks: reorderTasks(state.tasks, taskId, newColumnId, newOrder),
     })),
 
   updateTaskFields: (taskId, data) =>
